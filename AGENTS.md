@@ -70,8 +70,8 @@ pnpm docs:gen                                    # regenerate the OpenAPI spec a
 
 - One package: `pnpm --filter <name> test [file]` (paths relative to the package; no extra `--`). Package names come
   from each `package.json`: apps are `web`, `server`, `mobile`; shared packages are `@reactive-resume/<name>`.
-- `--filter <pkg> exec vp test run <file> -t "<name>"` runs one test. Most scripts use `--passWithNoTests`, so a green
-  run with zero tests proves nothing.
+- In Vitest packages, run `pnpm --filter <pkg> exec vp test run <file> -t "<name>"`. Mobile uses Jest.
+  Most scripts use `--passWithNoTests`, so check that the selected test actually ran.
 - `check:affected` compares against `TURBO_SCM_BASE` (default `origin/main`; fetch first if stale) and needs the local
   Postgres from `compose.dev.yml`, because it runs tests through `test:db exec`.
 - Send long-running output to a log file and read it with `tail` or `rg`; find background jobs with `pgrep -f <tag>`,

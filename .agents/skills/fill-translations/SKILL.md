@@ -57,11 +57,10 @@ Partition remaining mobile gaps into disjoint files and apply the same workflow.
 
 First run `pnpm locales:diff` (add `--base <ref>` for a base other than `origin/main`; it compares with the merge base). It parses every web and mobile catalog and fails on lost translations (nonempty became empty) and on placeholder, ICU argument or numbered-tag mismatches in new or changed translations, allowing plural forms the target language omits; it lists changed translations and counts new untranslated and removed messages. Do not write a one-off PO comparison script. Its base is committed history, so also confirm no extraction-era translation you saved in the baseline went missing. Review newly added messages against original source. A syntactically valid message can still omit a variable, so compilation alone is insufficient. Review glossary-sensitive wording and suspicious source-identical translations.
 
-Run every gate below and record each result. These commands are for the **whole catalog**, not changed locales or changed source files:
+Record the diff result. Run the remaining checks on the **whole catalog** and record each result. If catalogs change, repeat the diff against the same base.
 
 ```sh
 pnpm lingui:check
-pnpm locales:diff
 pnpm --filter web exec lingui check missing --mode catalog --verbose
 pnpm --filter mobile exec lingui check missing --mode catalog --verbose
 pnpm --filter web exec lingui compile --strict
