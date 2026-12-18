@@ -12,40 +12,14 @@ Canonical schema: https://rxresu.me/schema.json
 
 Choose one coherent shape for each union value. Required fields are local to that variant; optional fields remain in the field catalog.
 
+In both tables, `D` stands for each declared `dates` path, including `sections.experience.items[].roles[].dates`. Use the selected variant at that path.
+
 | Path | Type/variant | Item schema | Representative required shape |
 | --- | --- | --- | --- |
-| `sections.experience.items[].dates.start` | variant 1 | — | `string` |
-| `sections.experience.items[].dates.start` | variant 2 | — | `null` |
-| `sections.experience.items[].dates.end` | variant 1 | — | `string` |
-| `sections.experience.items[].dates.end` | variant 2 | — | `null` |
-| `sections.experience.items[].roles[].dates.start` | variant 1 | — | `string` |
-| `sections.experience.items[].roles[].dates.start` | variant 2 | — | `null` |
-| `sections.experience.items[].roles[].dates.end` | variant 1 | — | `string` |
-| `sections.experience.items[].roles[].dates.end` | variant 2 | — | `null` |
-| `sections.education.items[].dates.start` | variant 1 | — | `string` |
-| `sections.education.items[].dates.start` | variant 2 | — | `null` |
-| `sections.education.items[].dates.end` | variant 1 | — | `string` |
-| `sections.education.items[].dates.end` | variant 2 | — | `null` |
-| `sections.projects.items[].dates.start` | variant 1 | — | `string` |
-| `sections.projects.items[].dates.start` | variant 2 | — | `null` |
-| `sections.projects.items[].dates.end` | variant 1 | — | `string` |
-| `sections.projects.items[].dates.end` | variant 2 | — | `null` |
-| `sections.awards.items[].dates.start` | variant 1 | — | `string` |
-| `sections.awards.items[].dates.start` | variant 2 | — | `null` |
-| `sections.awards.items[].dates.end` | variant 1 | — | `string` |
-| `sections.awards.items[].dates.end` | variant 2 | — | `null` |
-| `sections.certifications.items[].dates.start` | variant 1 | — | `string` |
-| `sections.certifications.items[].dates.start` | variant 2 | — | `null` |
-| `sections.certifications.items[].dates.end` | variant 1 | — | `string` |
-| `sections.certifications.items[].dates.end` | variant 2 | — | `null` |
-| `sections.publications.items[].dates.start` | variant 1 | — | `string` |
-| `sections.publications.items[].dates.start` | variant 2 | — | `null` |
-| `sections.publications.items[].dates.end` | variant 1 | — | `string` |
-| `sections.publications.items[].dates.end` | variant 2 | — | `null` |
-| `sections.volunteer.items[].dates.start` | variant 1 | — | `string` |
-| `sections.volunteer.items[].dates.start` | variant 2 | — | `null` |
-| `sections.volunteer.items[].dates.end` | variant 1 | — | `string` |
-| `sections.volunteer.items[].dates.end` | variant 2 | — | `null` |
+| `D.start` | variant 1 | — | `string` |
+| `D.start` | variant 2 | — | `null` |
+| `D.end` | variant 1 | — | `string` |
+| `D.end` | variant 2 | — | `null` |
 | `customSections[]` | `summary` | `summaryItemSchema` | `{ id, hidden, content }` |
 | `customSections[]` | `profiles` | `profileItemSchema` | `{ id, hidden, icon, iconColor, network, username, website }` |
 | `customSections[]` | `experience` | `experienceItemSchema` | `{ id, hidden, company, position, location, period, website, description, roles }` |
@@ -102,147 +76,89 @@ Choose one coherent shape for each union value. Required fields are local to tha
 | `summary.startOnNewPage` | `boolean` | yes | default: false | If true, the summary always begins on a new page. |
 | `summary.content` | `string` | yes | — | The content of the summary of the resume. This should be a HTML-formatted string. |
 | `sections` | `object` | yes | — | Various sections of the resume, such as experience, education, projects, etc. |
+
+### Built-in sections
+
+Read these rows together with the section-specific fields below. Symbols stand for paths, never literal JSON keys.
+
+- `S` is each of the 12 objects directly under `sections`. For example, `S.columns` includes `sections.projects.columns`.
+- `S.items[]` describes an item, not a nested role. Each section keeps its own `items` row below.
+- `D` is a declared date object. Apply all its children when present. For example, `D.start` includes `sections.experience.items[].roles[].dates.start`.
+- `W` is each declared `website` under `sections`. Keep the default and requirement from its own row. Apply all three children there.
+
+| Path | Type | Required | Constraints and default | Description |
+| --- | --- | --- | --- | --- |
+| `S.title` | `string` | yes | — | The title of the section. |
+| `S.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
+| `S.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
+| `S.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
+| `S.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
+| `S.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
+| `S.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
+| `S.items[]` | `object` | — | — | — |
+| `S.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
+| `S.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
+| `D` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
+| `D.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
+| `D.start` | `string` | yes (variant 1 at D.start) | — | A year ("2022") or a year and month ("2022-03"). |
+| `D.start` | `null` | yes (variant 2 at D.start) | — | — |
+| `D.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
+| `D.end` | `string` | yes (variant 1 at D.end) | — | A year ("2022") or a year and month ("2022-03"). |
+| `D.end` | `null` | yes (variant 2 at D.end) | — | — |
+| `D.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
+| `D.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
+| `D.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `W.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
+| `W.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
+| `W.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
+
+### Section-specific fields
+
+| Path | Type | Required | Constraints and default | Description |
+| --- | --- | --- | --- | --- |
 | `sections.profiles` | `object` | yes | — | The section to display the profiles of the author. |
-| `sections.profiles.title` | `string` | yes | — | The title of the section. |
-| `sections.profiles.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.profiles.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.profiles.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.profiles.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.profiles.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.profiles.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.profiles.items` | `array` | yes | — | The items to display in the profiles section. |
-| `sections.profiles.items[]` | `object` | — | — | — |
-| `sections.profiles.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.profiles.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.profiles.items[].icon` | `string` | yes | — | The icon to display for the custom field. Must be a valid icon name from @phosphor-icons/web icon set, or an empty string to hide. Default to '' (empty string) when unsure which icons are available. |
 | `sections.profiles.items[].iconColor` | `string` | yes | default: "" | Custom color for the icon, defined as rgba(r, g, b, a). Leave blank to use the template default icon color. |
 | `sections.profiles.items[].network` | `string` | yes | — | The name of the network or platform. Empty while the entry is a draft, which isn't printed. |
 | `sections.profiles.items[].username` | `string` | yes | — | The username of the author on the network or platform. |
 | `sections.profiles.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The link to the profile of the author on the network or platform, if any. |
-| `sections.profiles.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.profiles.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.profiles.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.experience` | `object` | yes | — | The section to display the experience of the author. |
-| `sections.experience.title` | `string` | yes | — | The title of the section. |
-| `sections.experience.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.experience.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.experience.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.experience.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.experience.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.experience.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.experience.items` | `array` | yes | — | The items to display in the experience section. |
-| `sections.experience.items[]` | `object` | — | — | — |
-| `sections.experience.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.experience.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.experience.items[].company` | `string` | yes | — | The name of the company or organization. Empty while the entry is a draft, which isn't printed. |
 | `sections.experience.items[].position` | `string` | yes | — | The position held at the company or organization. Used when there is only a single role. If multiple roles are provided in the 'roles' field, this serves as a summary title or can be left blank. |
 | `sections.experience.items[].location` | `string` | yes | — | The location of the company or organization. |
 | `sections.experience.items[].period` | `string` | yes | — | The overall period of time at the company, as text. When multiple roles are used, this should reflect the total tenure. Written from `dates` on every save; write `dates` instead. |
-| `sections.experience.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.experience.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.experience.items[].dates.start` | `string` | yes (variant 1 at sections.experience.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.experience.items[].dates.start` | `null` | yes (variant 2 at sections.experience.items[].dates.start) | — | — |
-| `sections.experience.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.experience.items[].dates.end` | `string` | yes (variant 1 at sections.experience.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.experience.items[].dates.end` | `null` | yes (variant 2 at sections.experience.items[].dates.end) | — | — |
-| `sections.experience.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.experience.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.experience.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.experience.items[].dates` | `D` | no | — | — |
 | `sections.experience.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The website of the company or organization, if any. |
-| `sections.experience.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.experience.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.experience.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.experience.items[].description` | `string` | yes | — | The description of the experience. This should be a HTML-formatted string. |
 | `sections.experience.items[].roles` | `array` | yes | default: [] | List of individual roles held at this company to show career progression. |
 | `sections.experience.items[].roles[]` | `object` | — | — | — |
 | `sections.experience.items[].roles[].id` | `string` | yes | — | The unique identifier for the role. Usually generated as a UUID. |
 | `sections.experience.items[].roles[].position` | `string` | yes | — | The position or job title for this role. |
 | `sections.experience.items[].roles[].period` | `string` | yes | — | The period of time this role was held, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.experience.items[].roles[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.experience.items[].roles[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.experience.items[].roles[].dates.start` | `string` | yes (variant 1 at sections.experience.items[].roles[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.experience.items[].roles[].dates.start` | `null` | yes (variant 2 at sections.experience.items[].roles[].dates.start) | — | — |
-| `sections.experience.items[].roles[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.experience.items[].roles[].dates.end` | `string` | yes (variant 1 at sections.experience.items[].roles[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.experience.items[].roles[].dates.end` | `null` | yes (variant 2 at sections.experience.items[].roles[].dates.end) | — | — |
-| `sections.experience.items[].roles[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.experience.items[].roles[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.experience.items[].roles[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.experience.items[].roles[].dates` | `D` | no | — | — |
 | `sections.experience.items[].roles[].description` | `string` | yes | — | The description of this specific role. This should be a HTML-formatted string. |
 | `sections.education` | `object` | yes | — | The section to display the education of the author. |
-| `sections.education.title` | `string` | yes | — | The title of the section. |
-| `sections.education.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.education.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.education.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.education.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.education.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.education.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.education.items` | `array` | yes | — | The items to display in the education section. |
-| `sections.education.items[]` | `object` | — | — | — |
-| `sections.education.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.education.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.education.items[].school` | `string` | yes | — | The name of the school or institution. Empty while the entry is a draft, which isn't printed. |
 | `sections.education.items[].degree` | `string` | yes | — | The degree or qualification obtained. |
 | `sections.education.items[].area` | `string` | yes | — | The area of study or specialization. |
 | `sections.education.items[].grade` | `string` | yes | — | The grade or score achieved. |
 | `sections.education.items[].location` | `string` | yes | — | The location of the school or institution. |
 | `sections.education.items[].period` | `string` | yes | — | The period of time the education was obtained over, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.education.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.education.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.education.items[].dates.start` | `string` | yes (variant 1 at sections.education.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.education.items[].dates.start` | `null` | yes (variant 2 at sections.education.items[].dates.start) | — | — |
-| `sections.education.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.education.items[].dates.end` | `string` | yes (variant 1 at sections.education.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.education.items[].dates.end` | `null` | yes (variant 2 at sections.education.items[].dates.end) | — | — |
-| `sections.education.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.education.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.education.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.education.items[].dates` | `D` | no | — | — |
 | `sections.education.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The website of the school or institution, if any. |
-| `sections.education.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.education.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.education.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.education.items[].description` | `string` | yes | — | The description of the education. This should be a HTML-formatted string. |
 | `sections.projects` | `object` | yes | — | The section to display the projects of the author. |
-| `sections.projects.title` | `string` | yes | — | The title of the section. |
-| `sections.projects.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.projects.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.projects.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.projects.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.projects.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.projects.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.projects.items` | `array` | yes | — | The items to display in the projects section. |
-| `sections.projects.items[]` | `object` | — | — | — |
-| `sections.projects.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.projects.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.projects.items[].name` | `string` | yes | — | The name of the project. Empty while the entry is a draft, which isn't printed. |
 | `sections.projects.items[].period` | `string` | yes | — | The period of time the project was worked on, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.projects.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.projects.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.projects.items[].dates.start` | `string` | yes (variant 1 at sections.projects.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.projects.items[].dates.start` | `null` | yes (variant 2 at sections.projects.items[].dates.start) | — | — |
-| `sections.projects.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.projects.items[].dates.end` | `string` | yes (variant 1 at sections.projects.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.projects.items[].dates.end` | `null` | yes (variant 2 at sections.projects.items[].dates.end) | — | — |
-| `sections.projects.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.projects.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.projects.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.projects.items[].dates` | `D` | no | — | — |
 | `sections.projects.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The link to the project, if any. |
-| `sections.projects.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.projects.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.projects.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.projects.items[].description` | `string` | yes | — | The description of the project. This should be a HTML-formatted string. |
 | `sections.skills` | `object` | yes | — | The section to display the skills of the author. |
-| `sections.skills.title` | `string` | yes | — | The title of the section. |
-| `sections.skills.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.skills.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.skills.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.skills.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.skills.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.skills.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.skills.items` | `array` | yes | — | The items to display in the skills section. |
-| `sections.skills.items[]` | `object` | — | — | — |
-| `sections.skills.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.skills.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.skills.items[].icon` | `string` | yes | — | The icon to display for the custom field. Must be a valid icon name from @phosphor-icons/web icon set, or an empty string to hide. Default to '' (empty string) when unsure which icons are available. |
 | `sections.skills.items[].iconColor` | `string` | yes | default: "" | Custom color for the icon, defined as rgba(r, g, b, a). Leave blank to use the template default icon color. |
 | `sections.skills.items[].name` | `string` | yes | — | The name of the skill. Empty while the entry is a draft, which isn't printed. |
@@ -253,175 +169,54 @@ Choose one coherent shape for each union value. Required fields are local to tha
 | `sections.skills.keywordLayout` | `string` | no | enum: ["inline","list"]; default: "inline" | How skill keywords are displayed: inline separated by commas, or one bullet per keyword. |
 | `sections.skills.layout` | `string` | no | enum: ["default","inline"]; default: "default" | The layout style for skill items. 'inline' places item fields next to name |
 | `sections.languages` | `object` | yes | — | The section to display the languages of the author. |
-| `sections.languages.title` | `string` | yes | — | The title of the section. |
-| `sections.languages.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.languages.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.languages.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.languages.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.languages.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.languages.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.languages.items` | `array` | yes | — | The items to display in the languages section. |
-| `sections.languages.items[]` | `object` | — | — | — |
-| `sections.languages.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.languages.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.languages.items[].language` | `string` | yes | — | The name of the language the author knows. Empty while the entry is a draft, which isn't printed. |
 | `sections.languages.items[].fluency` | `string` | yes | — | The fluency level of the language. Can be any text, such as 'Native', 'Fluent', 'Conversational', etc. or can also be a CEFR level (A1, A2, B1, B2, C1, C2). |
 | `sections.languages.items[].level` | `number` | yes | minimum: 0; maximum: 5; default: 0 | The proficiency level of the language, defined as a number between 0 and 5. If set to 0, the icons displaying the level will be hidden. |
 | `sections.interests` | `object` | yes | — | The section to display the interests of the author. |
-| `sections.interests.title` | `string` | yes | — | The title of the section. |
-| `sections.interests.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.interests.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.interests.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.interests.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.interests.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.interests.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.interests.items` | `array` | yes | — | The items to display in the interests section. |
-| `sections.interests.items[]` | `object` | — | — | — |
-| `sections.interests.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.interests.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.interests.items[].icon` | `string` | yes | — | The icon to display for the custom field. Must be a valid icon name from @phosphor-icons/web icon set, or an empty string to hide. Default to '' (empty string) when unsure which icons are available. |
 | `sections.interests.items[].iconColor` | `string` | yes | default: "" | Custom color for the icon, defined as rgba(r, g, b, a). Leave blank to use the template default icon color. |
 | `sections.interests.items[].name` | `string` | yes | — | The name of the interest/hobby. Empty while the entry is a draft, which isn't printed. |
 | `sections.interests.items[].keywords` | `array` | yes | default: [] | The keywords associated with the interest/hobby, if any. These are displayed as tags below the name. |
 | `sections.interests.items[].keywords[]` | `string` | — | — | — |
 | `sections.awards` | `object` | yes | — | The section to display the awards of the author. |
-| `sections.awards.title` | `string` | yes | — | The title of the section. |
-| `sections.awards.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.awards.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.awards.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.awards.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.awards.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.awards.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.awards.items` | `array` | yes | — | The items to display in the awards section. |
-| `sections.awards.items[]` | `object` | — | — | — |
-| `sections.awards.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.awards.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.awards.items[].title` | `string` | yes | — | The title of the award. Empty while the entry is a draft, which isn't printed. |
 | `sections.awards.items[].awarder` | `string` | yes | — | The awarder of the award. |
 | `sections.awards.items[].date` | `string` | yes | — | The date when the award was received, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.awards.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.awards.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.awards.items[].dates.start` | `string` | yes (variant 1 at sections.awards.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.awards.items[].dates.start` | `null` | yes (variant 2 at sections.awards.items[].dates.start) | — | — |
-| `sections.awards.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.awards.items[].dates.end` | `string` | yes (variant 1 at sections.awards.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.awards.items[].dates.end` | `null` | yes (variant 2 at sections.awards.items[].dates.end) | — | — |
-| `sections.awards.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.awards.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.awards.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.awards.items[].dates` | `D` | no | — | — |
 | `sections.awards.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The website of the award, if any. |
-| `sections.awards.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.awards.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.awards.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.awards.items[].description` | `string` | yes | — | The description of the award. This should be a HTML-formatted string. |
 | `sections.certifications` | `object` | yes | — | The section to display the certifications of the author. |
-| `sections.certifications.title` | `string` | yes | — | The title of the section. |
-| `sections.certifications.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.certifications.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.certifications.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.certifications.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.certifications.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.certifications.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.certifications.items` | `array` | yes | — | The items to display in the certifications section. |
-| `sections.certifications.items[]` | `object` | — | — | — |
-| `sections.certifications.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.certifications.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.certifications.items[].title` | `string` | yes | — | The title of the certification. Empty while the entry is a draft, which isn't printed. |
 | `sections.certifications.items[].issuer` | `string` | yes | — | The issuer of the certification. |
 | `sections.certifications.items[].date` | `string` | yes | — | The date when the certification was received, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.certifications.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.certifications.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.certifications.items[].dates.start` | `string` | yes (variant 1 at sections.certifications.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.certifications.items[].dates.start` | `null` | yes (variant 2 at sections.certifications.items[].dates.start) | — | — |
-| `sections.certifications.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.certifications.items[].dates.end` | `string` | yes (variant 1 at sections.certifications.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.certifications.items[].dates.end` | `null` | yes (variant 2 at sections.certifications.items[].dates.end) | — | — |
-| `sections.certifications.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.certifications.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.certifications.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.certifications.items[].dates` | `D` | no | — | — |
 | `sections.certifications.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The website of the certification, if any. |
-| `sections.certifications.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.certifications.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.certifications.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.certifications.items[].description` | `string` | yes | — | The description of the certification. This should be a HTML-formatted string. |
 | `sections.publications` | `object` | yes | — | The section to display the publications of the author. |
-| `sections.publications.title` | `string` | yes | — | The title of the section. |
-| `sections.publications.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.publications.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.publications.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.publications.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.publications.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.publications.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.publications.items` | `array` | yes | — | The items to display in the publications section. |
-| `sections.publications.items[]` | `object` | — | — | — |
-| `sections.publications.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.publications.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.publications.items[].title` | `string` | yes | — | The title of the publication. Empty while the entry is a draft, which isn't printed. |
 | `sections.publications.items[].publisher` | `string` | yes | — | The publisher of the publication. |
 | `sections.publications.items[].date` | `string` | yes | — | The date when the publication was published, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.publications.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.publications.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.publications.items[].dates.start` | `string` | yes (variant 1 at sections.publications.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.publications.items[].dates.start` | `null` | yes (variant 2 at sections.publications.items[].dates.start) | — | — |
-| `sections.publications.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.publications.items[].dates.end` | `string` | yes (variant 1 at sections.publications.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.publications.items[].dates.end` | `null` | yes (variant 2 at sections.publications.items[].dates.end) | — | — |
-| `sections.publications.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.publications.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.publications.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.publications.items[].dates` | `D` | no | — | — |
 | `sections.publications.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The link to the publication, if any. |
-| `sections.publications.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.publications.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.publications.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.publications.items[].description` | `string` | yes | — | The description of the publication. This should be a HTML-formatted string. |
 | `sections.volunteer` | `object` | yes | — | The section to display the volunteer experience of the author. |
-| `sections.volunteer.title` | `string` | yes | — | The title of the section. |
-| `sections.volunteer.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.volunteer.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.volunteer.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.volunteer.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.volunteer.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.volunteer.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.volunteer.items` | `array` | yes | — | The items to display in the volunteer section. |
-| `sections.volunteer.items[]` | `object` | — | — | — |
-| `sections.volunteer.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.volunteer.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.volunteer.items[].organization` | `string` | yes | — | The name of the organization or company. Empty while the entry is a draft, which isn't printed. |
 | `sections.volunteer.items[].location` | `string` | yes | — | The location of the organization or company. |
 | `sections.volunteer.items[].period` | `string` | yes | — | The period of time the author was volunteered at the organization or company, as text. Written from `dates` on every save; write `dates` instead. |
-| `sections.volunteer.items[].dates` | `object` | no | — | Structured dates. Write these rather than the legacy text field (`period` or `date`), which is kept in sync from them. |
-| `sections.volunteer.items[].dates.start` | `string or null` | yes | default: null | When it started, or the date itself for single-date entries (awards, certifications, publications). |
-| `sections.volunteer.items[].dates.start` | `string` | yes (variant 1 at sections.volunteer.items[].dates.start) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.volunteer.items[].dates.start` | `null` | yes (variant 2 at sections.volunteer.items[].dates.start) | — | — |
-| `sections.volunteer.items[].dates.end` | `string or null` | yes | default: null | When it ended. Null while ongoing or for single dates. |
-| `sections.volunteer.items[].dates.end` | `string` | yes (variant 1 at sections.volunteer.items[].dates.end) | — | A year ("2022") or a year and month ("2022-03"). |
-| `sections.volunteer.items[].dates.end` | `null` | yes (variant 2 at sections.volunteer.items[].dates.end) | — | — |
-| `sections.volunteer.items[].dates.present` | `boolean` | yes | default: false | Whether it's ongoing, printed as 'Present'. |
-| `sections.volunteer.items[].dates.expected` | `boolean` | no | — | Whether the end date is still to come, such as a degree in progress: printed as 'Expected May 2027'. Ignored while present is true. |
-| `sections.volunteer.items[].dates.raw` | `string` | no | — | Custom date text, also used for imported text that could not be read exactly. Printed verbatim, overriding start/end formatting. Preserve it when editing other fields; remove it only when the user chooses preset date fields. |
+| `sections.volunteer.items[].dates` | `D` | no | — | — |
 | `sections.volunteer.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The link to the organization or company, if any. |
-| `sections.volunteer.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.volunteer.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.volunteer.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.volunteer.items[].description` | `string` | yes | — | The description of the volunteer experience. This should be a HTML-formatted string. |
 | `sections.references` | `object` | yes | — | The section to display the references of the author. |
-| `sections.references.title` | `string` | yes | — | The title of the section. |
-| `sections.references.icon` | `string` | yes | default: "" | Phosphor icon name to display before the section title in the PDF output. Empty string uses the default section icon; 'none' hides the icon. |
-| `sections.references.columns` | `integer` | yes | minimum: 1; maximum: 6; default: 1 | The number of columns the section should span across. |
-| `sections.references.hidden` | `boolean` | yes | — | Whether to hide the section from the resume. |
-| `sections.references.showHeading` | `boolean` | no | default: true | Whether to show the section heading, icon, and decoration while retaining section content. |
-| `sections.references.keepTogether` | `boolean` | yes | default: false | If true, the section is kept on a single page instead of splitting across a page break. |
-| `sections.references.startOnNewPage` | `boolean` | yes | default: false | If true, the section always begins on a new page. |
 | `sections.references.items` | `array` | yes | — | The items to display in the references section. |
-| `sections.references.items[]` | `object` | — | — | — |
-| `sections.references.items[].id` | `string` | yes | — | The unique identifier for the item. Usually generated as a UUID. |
-| `sections.references.items[].hidden` | `boolean` | yes | — | Whether to hide the item from the resume. |
 | `sections.references.items[].name` | `string` | yes | — | The name of the reference, or a note such as 'Available upon request'. Empty while the entry is a draft, which isn't printed. |
 | `sections.references.items[].position` | `string` | yes | — | The position or job title of the reference. |
 | `sections.references.items[].website` | `object` | yes | default: {"url":"","label":"","inlineLink":false} | The website or LinkedIn profile of the reference, if any. |
-| `sections.references.items[].website.url` | `string` | yes | — | The URL to show as a link. Must be a valid URL with a protocol (http:// or https://). |
-| `sections.references.items[].website.label` | `string` | yes | — | The label to display for the URL. Leave blank to display the URL as-is. |
-| `sections.references.items[].website.inlineLink` | `boolean` | yes | default: false | If true, the website URL is rendered as a hyperlink on the title instead of a separate link at the bottom. |
 | `sections.references.items[].phone` | `string` | yes | — | The phone number of the reference. |
 | `sections.references.items[].description` | `string` | yes | — | The description of the reference. Can be used to display a quote, a testimonial, etc. This should be a HTML-formatted string. |
 | `customSections` | `array` | yes | — | Custom sections of the resume, such as a custom section for notes, etc. |
@@ -430,7 +225,7 @@ Choose one coherent shape for each union value. Required fields are local to tha
 
 Choose the `type` and matching item schema in **Union variant shapes**. Every type uses the section and item fields below. Apply only the matching `keywordLayout` row. Emit it only for `skills`. Other types show `any` in this snapshot because the server discards that setting.
 
-For each type except `summary` and `cover-letter`, use all the `sections.<type>.items[]` rows in **Field catalog** for `customSections[].items[]`. Replace that prefix throughout, including nested roles, paths in variant conditions, and date alternatives. Keep every required flag, default and constraint. For example, `customSections[]` of type `awards` uses `sections.awards.items[]`. Only the items follow that mapping. The section fields come from the table below.
+For each type except `summary` and `cover-letter`, use all the `sections.<type>.items[]` rows in **Field catalog** for `customSections[].items[]`. Replace that prefix throughout, including nested roles, paths in variant conditions, and date alternatives. Keep every required flag, default and constraint. For example, `customSections[]` of type `awards` uses `sections.awards.items[]`. Only the items follow that mapping. The section fields come from the table below. Include the shared item, date and website fields where applicable. Do not copy built-in section settings.
 
 | Path | Type | Required | Constraints and default | Description |
 | --- | --- | --- | --- | --- |
