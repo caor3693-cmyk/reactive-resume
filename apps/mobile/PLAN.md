@@ -264,9 +264,9 @@ on your port: `APP_VARIANT=storyboard EXPO_PUBLIC_STORYBOARD=1 mise exec node@26
   (name, props, measurements); until the lead adds it, leave that element out rather than drawing a
   local look-alike. Tokens only: no hex colours, font names, durations or curves in your files.
 
-**Device lock.** One simulator serves everyone: take the lock
-(`mkdir /tmp/rr-device.lock && echo <letter> > /tmp/rr-device.lock/owner`; retry every 20 s while it exists), release
-it right after the run (`rmdir /tmp/rr-device.lock`), and never hold it longer than five minutes.
+**Device lock.** One simulator. Use atomic `mkdir /tmp/rr-device.lock`. Retry every 20 s if busy.
+Write your run ID to `owner`. Release at once after use (max five minutes). If `owner` is alone and the ID
+matches, remove it then `rmdir`. Otherwise leave intact and report.
 
 **Finish.** `mise exec node@26 -- pnpm typecheck`, `mise exec node@26 -- pnpm test` and `sh scripts/check-motion.sh`
 (prints nothing) pass; `mise exec node@26 -- pnpm exec vp lint --fix <your paths>` and `pnpm exec vp fmt <your paths>`

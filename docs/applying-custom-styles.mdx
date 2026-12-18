@@ -267,8 +267,8 @@ physical PDF pages: if an authored page overflows, its generated continuation pa
 
 ### Reuse your Design settings
 
-Your Design settings are available as read-only `--resume-*` variables. Define your own variables in `:root` and
-reuse the resume's values, so your styles follow when you change a color or size in Design.
+Design exposes read-only `--resume-*` variables. Never assign to them. Define your own variables in `:root`,
+such as `--accent` below, to follow color or size changes in Design.
 
 ```css
 :root {
@@ -282,8 +282,6 @@ section-heading {
   letter-spacing: 0.4pt;
 }
 ```
-
-Don't assign a value to a `--resume-*` variable; create your own, such as `--accent`, instead.
 
 | Design setting  | Read-only variables                                                                                                                                                                                                                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

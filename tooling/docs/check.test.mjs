@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, test } from "vite-plus/test";
+import { templateSchema } from "@reactive-resume/schema/templates";
 import { checkDocs } from "./check.mjs";
 
 const roots = [];
@@ -70,12 +71,16 @@ test("reports broken references, stale labels and orphan assets while the CLI re
 	const findings = await checkDocs(root);
 	expect(findings).toEqual(
 		expect.arrayContaining([
-			{ file: "docs/guides/start.mdx", line: 5, message: "Review bold wording against the UI: Save Changes" },
+			{
+				file: join("docs", "guides", "start.mdx"),
+				line: 5,
+				message: "Review bold wording against the UI: Save Changes",
+			},
 			expect.objectContaining({ message: "Missing page: /guides/missing" }),
 			expect.objectContaining({ message: "Unknown heading: #missing" }),
 			expect.objectContaining({ message: "Invalid heading encoding: #%ZZ" }),
 			expect.objectContaining({ message: "Missing image: /images/missing.svg" }),
-			expect.objectContaining({ file: "docs/images/orphan.svg" }),
+			expect.objectContaining({ file: join("docs", "images", "orphan.svg") }),
 		]),
 	);
 	expect(findings).toHaveLength(6);
@@ -86,4 +91,25 @@ test("reports broken references, stale labels and orphan assets while the CLI re
 	expect(result.status, result.stderr).toBe(0);
 	expect(result.stdout).toContain("6 warnings. No files changed.");
 	expect(result.stderr).toContain("Missing image: /images/missing.svg");
+});
+
+test("template counts in Reactive Resume comparison cells match the schema", async () => {
+	const dir = fileURLToPath(new URL("../../docs/comparisons/", import.meta.url));
+	const stale = [];
+	for (const file of await readdir(dir)) {
+		if (!file.endsWith(".mdx")) continue;
+		const text = await readFile(join(dir, file), "utf8");
+		let column = -1;
+		for (const line of text.split("\n")) {
+			if (!line.startsWith("|")) {
+				column = -1;
+				continue;
+			}
+			const cells = line.split("|").map((cell) => cell.trim());
+			if (column === -1) column = cells.indexOf("Reactive Resume");
+			const count = cells[column]?.match(/\b(\d+)\s+(?:built-in\s+)?(?:resume\s+)?templates\b/i);
+			if (count && Number(count[1]) !== templateSchema.options.length) stale.push({ file, count: count[1] });
+		}
+	}
+	expect(stale).toEqual([]);
 });
