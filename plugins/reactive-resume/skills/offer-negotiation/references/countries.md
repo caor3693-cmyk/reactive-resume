@@ -79,7 +79,7 @@ Worked example: 32 LPA CTC, 20% variable, employer PF and gratuity included, a 2
 
 ## 5. United Kingdom
 
-- No pay-range posting law and no salary-history ban. A government equal-pay consultation (14 July–27 Oct 2026) proposes pay information in adverts or in writing before interview; "the UK is banning salary-history questions" is not in the official summary.
+- The 2026 consultation for England, Scotland and Wales closed. It proposed pay details in adverts or, without an advert, in writing before interview. Check the local legislation in force, including any salary-history rules.
 - **Notice:** the employee owes at least 1 week after 1 month's service; the employer owes at least 1 week after 1 month's service, then 1 week per complete year of service from 2 years, up to 12 weeks. Contracts usually set more.
 - **Accepting can bind.** An accepted offer can already be a contract before the start date: in _Kankanalapalli v Loesche_ [2026] EAT 49 the tribunal applied 3 months' notice to an offer the employer withdrew. Pulling out after acceptance may also breach the contract; read it.
 - **Non-competes:** a government working paper (26 Nov 2025) floated a 3-month cap, a ban, or a ban below a salary threshold; it closed on 18 Feb 2026 and the law is unchanged so far. About 5 million GB employees have non-competes, typically around 6 months.
@@ -111,7 +111,7 @@ Worked example: 32 LPA CTC, 20% variable, employer PF and gratuity included, a 2
 | ------------ | ------------------------------- | ------------------------------------- |
 | US           | Required in some states (below) | Banned in some states (below)         |
 | EU           | Article 5 where transposed (§4) | Banned where transposed               |
-| UK           | None (consultation open, §5)    | Not banned                            |
+| UK           | See §5 for the proposal         | Verify current local rules            |
 | BC, Ontario  | Required (§7)                   | BC: banned. Ontario: no ban confirmed |
 | India        | Not required                    | Routine and lawful (§2)               |
 
